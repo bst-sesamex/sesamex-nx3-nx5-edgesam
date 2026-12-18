@@ -1,0 +1,62 @@
+schema_version: 1
+name: sesamex-nx3-nx5-edgesam
+display_name: EdgeSAM
+version: 1.1.0
+license: MIT
+task: promptable-segmentation
+description: EdgeSAM promptable segmentation models deployed on Black Sesame NX-3000
+  (A1000) and NX-5000 (C1200).
+platforms:
+- id: a1000
+  board: NX-3000
+  chip: A1000
+- id: c1200
+  board: NX-5000
+  chip: C1200
+compatibility:
+  runtime: libbsnnrt 0.13.x
+  python_bindings: pybsnn 0.2.0+0.13.0
+conversion:
+  readme: conversion/README.md
+  configs:
+    a1000:
+    - conversion/configs/a1000/edge_sam_3x_decoder_a1000.yaml
+    - conversion/configs/a1000/edge_sam_3x_encoder_part1_a1000.yaml
+    - conversion/configs/a1000/edge_sam_3x_encoder_part2_a1000.yaml
+    - conversion/configs/a1000/edge_sam_decoder_a1000.yaml
+    - conversion/configs/a1000/edge_sam_encoder_part1_a1000.yaml
+    - conversion/configs/a1000/edge_sam_encoder_part2_a1000.yaml
+    c1200:
+    - conversion/configs/c1200/edge_sam_3x_decoder_c1200.yaml
+    - conversion/configs/c1200/edge_sam_3x_encoder_part1_c1200.yaml
+    - conversion/configs/c1200/edge_sam_3x_encoder_part2_c1200.yaml
+    - conversion/configs/c1200/edge_sam_decoder_c1200.yaml
+    - conversion/configs/c1200/edge_sam_encoder_part1_c1200.yaml
+    - conversion/configs/c1200/edge_sam_encoder_part2_c1200.yaml
+models:
+  a1000:
+  - model/a1000/edge_sam_3x_decoder-a1000
+  - model/a1000/edge_sam_3x_encoder_part1-a1000
+  - model/a1000/edge_sam_3x_encoder_part2-a1000
+  - model/a1000/edge_sam_decoder-a1000
+  - model/a1000/edge_sam_encoder_part1-a1000
+  - model/a1000/edge_sam_encoder_part2-a1000
+  c1200:
+  - model/c1200/edge_sam_3x_decoder-c1200
+  - model/c1200/edge_sam_3x_encoder_part1-c1200
+  - model/c1200/edge_sam_3x_encoder_part2-c1200
+  - model/c1200/edge_sam_decoder-c1200
+  - model/c1200/edge_sam_encoder_part1-c1200
+  - model/c1200/edge_sam_encoder_part2-c1200
+runtime:
+  python:
+    dir: runtime/python
+    demos:
+    - runtime/python/pybsnn_demo.py
+  cpp:
+    dir: runtime/cpp
+    build_script: runtime/cpp/build.sh
+    run_script: runtime/cpp/run_demo.sh
+evaluator:
+  readme: evaluator/README.md
+test_data: test_data
