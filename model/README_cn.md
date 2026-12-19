@@ -4,8 +4,8 @@
 
 本版 [统一测速结果](../README_cn.md) 与 [分包计时方法](../evaluator/README_cn.md) 使用同一测试流程。以下运行示例和历史测量仅作单独参考。精度数据沿用此前的评测结果，本轮仅测试性能。原 C++ 示例计入输入与输出内存同步。
 
-- `c1200/` 目录包含 `edge_sam` 与 `edge_sam_3x` 两个变体的全部 **6** 套预编译 Aura C1200 模型包（每变体含 Encoder Part 1、Encoder Part 2 与 Mask Decoder 三段），由 BSTNNX `8.3.1` 编译；同时附带两份 6 KB CPU 提示编码权重文件（`edge_sam_prompt_weights.bin`、`edge_sam_3x_prompt_weights.bin`）。
-- `a1000/` 目录包含两个变体的全部 **6** 套预编译 Kalos A1000（`A1000B0`）模型包，由 BSTNNX `8.3.1` 编译，同样附带两份 6 KB 提示编码权重。两个解码器均已在 Kalos A1000 上使用 100 张 COCO 图像完成端到端测试。
+- `c1200/` 目录包含 `edge_sam` 与 `edge_sam_3x` 两个变体的全部 **6** 套预编译 NX-5000-D016-M 模型包（每变体含 Encoder Part 1、Encoder Part 2 与 Mask Decoder 三段），由 BSTNNX `8.3.1` 编译；同时附带两份 6 KB CPU 提示编码权重文件（`edge_sam_prompt_weights.bin`、`edge_sam_3x_prompt_weights.bin`）。
+- `a1000/` 目录包含两个变体的全部 **6** 套预编译 NX-3000-D008-M 模型包，由 BSTNNX `8.3.1` 编译，同样附带两份 6 KB 提示编码权重。两个解码器均已在 NX-3000-D008-M 上使用 100 张 COCO 图像完成端到端测试。
 
 每个 `<variant>_{encoder_part1,encoder_part2,decoder}-{c1200,a1000}/` 目录均包含标准五件套文件：
 - `<name>.meta`
