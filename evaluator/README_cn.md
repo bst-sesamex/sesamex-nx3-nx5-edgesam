@@ -8,14 +8,14 @@
 
 | 板卡 | 系统 | 内核 | bstnpu 驱动 |
 |---|---|---|---|
-| Kalos (A1000) | 2.1.0_20261117-001338_371859 | 5.10.59+2.0.0-rt52 | 0.1.5 |
-| Aura (C1200) | V2.1.1_20261210-224245_391612 | 6.1.64-rt17 | 0.2.3 |
+| NX-3000-D08-M | 2.1.0_20261117-001338_371859 | 5.10.59+2.0.0-rt52 | 0.1.5 |
+| NX-5000-D16-M | V2.1.1_20261210-224245_391612 | 6.1.64-rt17 | 0.2.3 |
 
 每个模型包使用随机输入，batch 为 1。首次预热后，在板端用单调时钟仅测量 `bsnn_run` 和 `bsnn_wait`，不计输入复制、显式内存同步及 CPU 前后处理。每轮执行 N 次并计算平均时延，取 3 轮平均时延的中位数。折算 FPS 为 1000 除以时延（毫秒）。多段模型按每个包独立测得的时延各计一次后求和，未计入段间处理和重复调用。此值不能代表完整任务吞吐量。
 
 先独立探测两次调用的平均时延。低于 15 ms、15 至不足 80 ms、80 至不足 300 ms、300 ms 及以上分别使用 50、20、8、3 次。单包折算速率由工具使用未舍入时延计算。多包使用各段报告中的毫秒值相加。稳定性测试另行连续运行至少 5 秒，按执行状态统计调用次数。数字链接指向逐包报告。本次测试不验证精度。
 
-| 模型 | 包数 | NX-3 A1000（ms / 折算 FPS） | NX-5 C1200（ms / 折算 FPS） |
+| 模型 | 包数 | NX-3000-D08-M (ms / FPS) | NX-5000-D16-M (ms / FPS) |
 |---|---:|---:|---:|
 | `edge_sam_3x` | 3 | 157.470 / 6.35 ([1](../benchmarks/a1000/edge_sam_3x_encoder_part1-a1000/performance.md) [2](../benchmarks/a1000/edge_sam_3x_encoder_part2-a1000/performance.md) [3](../benchmarks/a1000/edge_sam_3x_decoder-a1000/performance.md)) | 70.605 / 14.16 ([1](../benchmarks/c1200/edge_sam_3x_encoder_part1-c1200/performance.md) [2](../benchmarks/c1200/edge_sam_3x_encoder_part2-c1200/performance.md) [3](../benchmarks/c1200/edge_sam_3x_decoder-c1200/performance.md)) |
 | `edge_sam` | 3 | 157.420 / 6.35 ([1](../benchmarks/a1000/edge_sam_encoder_part1-a1000/performance.md) [2](../benchmarks/a1000/edge_sam_encoder_part2-a1000/performance.md) [3](../benchmarks/a1000/edge_sam_decoder-a1000/performance.md)) | 70.642 / 14.16 ([1](../benchmarks/c1200/edge_sam_encoder_part1-c1200/performance.md) [2](../benchmarks/c1200/edge_sam_encoder_part2-c1200/performance.md) [3](../benchmarks/c1200/edge_sam_decoder-c1200/performance.md)) |
@@ -25,7 +25,7 @@
 在目标板安装 g++（C++17）、libbsnnrt 和 libbsrpc 开发文件。从仓库根目录在 Bash 中执行，按板卡选择一个平台。
 
 ```bash
-CHIP=c1200  # Aura: c1200, Kalos: a1000
+CHIP=c1200  # NX-5000-D16-M: c1200, NX-3000-D08-M: a1000
 sh tools/bench/build.sh
 for pkg in model/"$CHIP"/*/; do
     [ -f "$pkg/weights.bin" ] || continue
@@ -36,7 +36,7 @@ done
 
 > 以下运行示例和历史测量仅作单独参考。精度数据沿用此前的评测结果，本轮仅测试性能。原 C++ 示例计入输入与输出内存同步。
 
-以下全部数据均在 **黑芝麻 Aura C1200** 开发板（`libbsnnrt.so.0.13.0`、内核 `bstnpu-v0.2.3`、固件 `master-v8.0.0`、BSTNNX `8.3.1`）于 `1024×1024` letterbox 分辨率下实测获得。
+以下全部数据均在 **SesameX NX-5000-D16-M** 开发板（`libbsnnrt.so.0.13.0`、内核 `bstnpu-v0.2.3`、固件 `master-v8.0.0`、BSTNNX `8.3.1`）于 `1024×1024` letterbox 分辨率下实测获得。
 
 ## 1. 分段 `bsnn_sample_internal` 性能（全部 6 套模型包）
 
@@ -73,7 +73,7 @@ done
 
 ## 4. Kalos A1000 板端实测性能与真机 COCO 精度（BSTNNX 8.3.1）
 
-以下数据均在 **Kalos A1000** 开发板（`Kalos A1000`，`libbsnnrt.so.0.13.0`、`bstnpu-v0.2.3`、`fw master-v8.0.0`）上实测获得。
+以下数据均在 **NX-3000-D08-M** 开发板（`libbsnnrt.so.0.13.0`、`bstnpu-v0.2.3`、`fw master-v8.0.0`）上实测获得。
 
 ### 4.1 分段 `bsnn_sample_internal` 性能（Kalos A1000）
 
@@ -94,11 +94,11 @@ done
 | `edge_sam`（点 `500,375`） | 10.18 | 43.84 | 3.27 | 26.78 | 19.97 + 0.020 | 93.20 | 11.77 | **163.79 / 6.11** | **209.90 / 4.76** | — | `mask[1]` / `0.7936` |
 | `edge_sam_3x`（框 `75,275,1725,850`） | 10.61 | 44.68 | 3.28 | 27.21 | 20.01 + 0.026 | 93.59 | 11.96 | **165.30 / 6.05** | **211.55 / 4.73** | 644.15 | `mask[3]` / `0.6791` |
 
-A1000 板端 C++ 与 PyBSNN 稳定性得分精确一致至小数点后四位（`0.5358` 与 `0.6791`）。
+NX-3000-D08-M 板端 C++ 与 PyBSNN 稳定性得分精确一致至小数点后四位（`0.5358` 与 `0.6791`）。
 
 ### 4.3 Kalos A1000 真机 COCO 精度实测（100 张留出 `val2017` 图像，347 个提示实例）
 
-| 变体 | 浮点 Box mIoU (`stab`) | A1000 Box mIoU (`stab`) | A1000 Box `mask[0]` | A1000 Box IoU@0.5 / @0.75 | A1000 Box Dice | A1000 Box Oracle | A1000 Point mIoU (`stab` / Oracle) |
+| 变体 | 浮点 Box mIoU (`stab`) | NX-3000-D08-M Box mIoU (`stab`) | NX-3000-D08-M Box `mask[0]` | NX-3000-D08-M Box IoU@0.5 / @0.75 | NX-3000-D08-M Box Dice | NX-3000-D08-M Box Oracle | NX-3000-D08-M Point mIoU (`stab` / Oracle) |
 |---|---:|---:|---:|:---:|---:|---:|:---:|
 | `edge_sam` | 79.86% | **67.17%** | 61.27% | **81.84%** / 43.80% | **78.27%** | 69.87% | 21.99% / 47.60% |
 | `edge_sam_3x` | 79.51% | **70.90%** | **69.11%** | **86.46%** / **53.03%** | **81.18%** | **73.36%** | 22.50% / 46.48% |
